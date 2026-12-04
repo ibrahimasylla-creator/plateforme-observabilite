@@ -10,9 +10,12 @@ export default function Navbar({
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  const kibanaUrl = import.meta.env.VITE_KIBANA_URL || 'http://localhost:5601/app/discover'
+  const opensearchUrl = import.meta.env.VITE_OPENSEARCH_DASHBOARDS_URL || 'http://localhost:5602/app/data-explorer/discover'
+
   const externalTools = [
-    { name: 'Kibana (Logs ELK)', url: import.meta.env.VITE_KIBANA_URL || 'http://localhost:5601' },
-    { name: 'OpenSearch Dashboards', url: import.meta.env.VITE_OPENSEARCH_DASHBOARDS_URL || 'http://localhost:5602' },
+    { name: 'Kibana (Logs ELK)', url: kibanaUrl },
+    { name: 'OpenSearch Dashboards', url: opensearchUrl },
     { name: 'Grafana (Métriques)', url: import.meta.env.VITE_GRAFANA_URL || 'http://localhost:3000' },
     { name: 'Prometheus', url: import.meta.env.VITE_PROMETHEUS_URL || 'http://localhost:9095' },
     { name: 'Jaeger (Traces)', url: import.meta.env.VITE_JAEGER_URL || 'http://localhost:16686' },
@@ -45,37 +48,50 @@ export default function Navbar({
           <div className="flex items-center gap-2.5">
             <div className="bg-slate-100 p-1 rounded-lg flex text-xs font-medium">
               <button
+                type="button"
                 onClick={() => setActiveStack('ELK')}
-                className={`px-3 py-1 rounded-md transition ${
+                className={`px-3 py-1 rounded-md transition flex items-center gap-1.5 ${
                   activeStack === 'ELK'
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-pink-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
+                <span className={`w-1.5 h-1.5 rounded-full ${activeStack === 'ELK' ? 'bg-white' : 'bg-transparent'}`} />
                 ELK
               </button>
               <button
+                type="button"
                 onClick={() => setActiveStack('OPENSEARCH')}
-                className={`px-3 py-1 rounded-md transition ${
+                className={`px-3 py-1 rounded-md transition flex items-center gap-1.5 ${
                   activeStack === 'OPENSEARCH'
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
+                <span className={`w-1.5 h-1.5 rounded-full ${activeStack === 'OPENSEARCH' ? 'bg-white' : 'bg-transparent'}`} />
                 OpenSearch
               </button>
             </div>
 
-            <span
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200"
-              title="Connecté directement à l'API Gateway NestJS et PostgreSQL"
+            <a
+              href={activeStack === 'ELK' ? kibanaUrl : opensearchUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                activeStack === 'ELK'
+                  ? 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100'
+                  : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+              }`}
+              title="Ouvrir l'interface de la stack sélectionnée"
             >
-              <span className="w-2 h-2 rounded-full bg-indigo-500" />
-              Backend Réel
-            </span>
+              <span className={`w-2 h-2 rounded-full ${activeStack === 'ELK' ? 'bg-pink-500' : 'bg-indigo-500'}`} />
+              {activeStack === 'ELK' ? 'Ouvrir Kibana' : 'Ouvrir OpenSearch'}
+              <ExternalLink className="w-3 h-3" />
+            </a>
 
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
               >
@@ -119,6 +135,7 @@ export default function Navbar({
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-3 text-sm font-medium border-b-2 transition ${
                   isActive
